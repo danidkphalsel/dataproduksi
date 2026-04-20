@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Produksi Perikanan Tangkap - Dinas Perikanan Kabupaten Halmahera Selatan</title>
+<style>
+  :root {
+    --primary: #0a4f7a;
+    --primary-light: #1a6fa0;
+    --accent: #00a896;
+    --accent2: #f4a261;
+    --danger: #e63946;
+    --bg: #f0f6fa;
+    --card: #ffffff;
+    --border: #d0e4f0;
+    --text: #1a2533;
+    --text-muted: #5a7a92;
+    --success: #2a9d4e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: linear-gradient(135deg, #0a4f7a 0%, #00a896 100%); color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+  .header-top { display: flex; align-items: center; gap: 18px; padding: 18px 32px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .header-logo { width: 72px; height: 72px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
+  .header-title h1 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+  .header-title p { font-size: 0.83rem; opacity: 0.85; margin-top: 3px; }
+  nav { display: flex; gap: 4px; padding: 0 32px; overflow-x: auto; }
+  nav button { background: none; border: none; color: rgba(255,255,255,0.75); padding: 12px 20px; cursor: pointer; font-size: 0.88rem; font-weight: 500; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  nav button.active, nav button:hover { color: white; border-bottom-color: #f4a261; }
+  main { max-width: 1300px; margin: 0 auto; padding: 28px 24px; }
+  .page { display: none; } .page.active { display: block; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: var(--card); border-radius: 14px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 10px rgba(0,80,120,0.08); border: 1px solid var(--border); transition: transform 0.2s; }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .stat-card:nth-child(1) .stat-icon { background: #e3f2fd; }
+  .stat-card:nth-child(2) .stat-icon { background: #e8f5e9; }
+  .stat-card:nth-child(3) .stat-icon { background: #fff3e0; }
+  .stat-card:nth-child(4) .stat-icon { background: #fce4ec; }
+  .stat-info p { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+  .stat-info h3 { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+  .stat-info span { font-size: 0.75rem; color: var(--success); font-weight: 500; }
+  .card { background: var(--card); border-radius: 14px; padding: 24px; box-shadow: 0 2px 10px rgba(0,80,120,0.07); border: 1px solid var(--border); margin-bottom: 20px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  thead th { background: #e8f4fb; color: var(--primary); font-weight: 700; padding: 11px 14px; text-align: left; border-bottom: 2px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid #edf4f9; } tbody tr:hover { background: #f5fbff; }
+  tbody td { padding: 11px 14px; vertical-align: middle; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-success { background: #d4edda; color: #155724; }
+  .badge-warning { background: #fff3cd; color: #856404; }
+  .badge-info { background: #d1ecf1; color: #0c5460; }
+  .badge-primary { background: #cce5ff; color: #004085; }
+  .btn { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--primary); color: white; } .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: white; } .btn-accent:hover { background: #008c7e; }
+  .btn-danger { background: var(--danger); color: white; } .btn-danger:hover { background: #c1121f; }
+  .btn-outline { background: white; color: var(--primary); border: 1.5px solid var(--primary); } .btn-outline:hover { background: #e8f4fb; }
+  .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+  .form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.87rem; color: var(--text); background: #fafdff; transition: border-color 0.2s; outline: none; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); background: white; }
+  .form-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  .chart-container { display: flex; flex-direction: column; gap: 10px; }
+  .chart-row { display: flex; align-items: center; gap: 12px; }
+  .chart-label { width: 150px; font-size: 0.82rem; color: var(--text-muted); flex-shrink: 0; text-align: right; }
+  .chart-bar-wrap { flex: 1; background: #edf4f9; border-radius: 6px; height: 24px; overflow: hidden; }
+  .chart-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 0.75rem; font-weight: 600; color: white; min-width: 30px; }
+  .chart-value { width: 80px; font-size: 0.82rem; font-weight: 600; color: var(--text); flex-shrink: 0; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 16px; padding: 28px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+  .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .filter-bar input, .filter-bar select { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.85rem; outline: none; background: white; color: var(--text); }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--accent); }
+  .filter-bar input { flex: 1; min-width: 180px; }
+  .month-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding-top: 10px; }
+  .month-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+  .month-bar { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #00a896, #0a4f7a); min-height: 4px; cursor: pointer; }
+  .month-label { font-size: 0.68rem; color: var(--text-muted); text-align: center; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:700px) { .two-col { grid-template-columns: 1fr; } }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .summary-box { background: #f0f9ff; border: 1px solid #bde0f5; border-radius: 10px; padding: 14px; text-align: center; }
+  .summary-box .val { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+  .summary-box .lbl { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+  .action-btns { display: flex; gap: 6px; }
+  footer { text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-logo">🐟</div>
+    <div class="header-title">
+      <h1>SISTEM INFORMASI DATA PRODUKSI PERIKANAN TANGKAP</h1>
+      <p>Dinas Perikanan Kabupaten Halmahera Selatan — Provinsi Maluku Utara</p>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+    <button onclick="showPage('produksi',this)">📊 Data Produksi</button>
+    <button onclick="showPage('nelayan',this)">👤 Data Nelayan</button>
+    <button onclick="showPage('armada',this)">⛵ Armada Kapal</button>
+    <button onclick="showPage('komoditas',this)">🐠 Komoditas</button>
+    <button onclick="showPage('laporan',this)">📋 Laporan</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🐟</div><div class="stat-info"><p>Total Produksi 2024</p><h3 id="st-produksi">-</h3><span id="st-prod-sub">Loading...</span></div></div>
+    <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-info"><p>Jumlah Nelayan</p><h3 id="st-nelayan">-</h3><span id="st-nel-sub">Loading...</span></div></div>
+    <div class="stat-card"><div class="stat-icon">⛵</div><div class="stat-info"><p>Unit Armada</p><h3 id="st-kapal">-</h3><span id="st-kapal-sub">Loading...</span></div></div>
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-info"><p>Estimasi Nilai Produksi</p><h3 id="st-nilai">-</h3><span id="st-nilai-sub">Loading...</span></div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">📈 Produksi Bulanan 2024 (Kg)</div></div>
+      <div class="month-chart" id="month-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🐠 Top Komoditas</div></div>
+      <div class="chart-container" id="komoditas-chart"></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">📍 Produksi per Kecamatan</div></div>
+      <div class="chart-container" id="kecamatan-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">⛵ Komposisi Armada</div></div>
+      <div class="chart-container" id="armada-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA PRODUKSI -->
+<div id="page-produksi" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📊 Data Produksi Perikanan Tangkap</div>
+      <button class="btn btn-primary" onclick="openModal('modal-produksi')">➕ Tambah Data</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search-produksi" placeholder="🔍 Cari data..." oninput="filterProduksi()">
+      <select id="filter-tahun" onchange="filterProduksi()">
+        <option value="">Semua Tahun</option><option>2024</option><option>2023</option><option>2022</option>
+      </select>
+      <select id="filter-bulan" onchange="filterProduksi()">
+        <option value="">Semua Bulan</option>
+        <option>Januari</option><option>Februari</option><option>Maret</option><option>April</option>
+        <option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option>
+        <option>September</option><option>Oktober</option><option>November</option><option>Desember</option>
+      </select>
+      <select id="filter-kec" onchange="filterProduksi()"><option value="">Semua Kecamatan</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Bulan</th><th>Tahun</th><th>Kecamatan</th><th>TPI/PPI</th><th>Komoditas</th><th>Volume (Kg)</th><th>Nilai (Rp)</th><th>Alat Tangkap</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="tbl-produksi"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;font-size:0.82rem;color:var(--text-muted)" id="produksi-count"></div>
+  </div>
+</div>
+
+<!-- DATA NELAYAN -->
+<div id="page-nelayan" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">👤 Data Nelayan</div>
+      <button class="btn btn-primary" onclick="openModal('modal-nelayan')">➕ Tambah Nelayan</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search-nelayan" placeholder="🔍 Cari nelayan..." oninput="filterNelayan()">
+      <select id="filter-kec-nel" onchange="filterNelayan()"><option value="">Semua Kecamatan</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Nama Nelayan</th><th>NIK</th><th>Kecamatan</th><th>Desa/Kelurahan</th><th>Jenis Nelayan</th><th>Alat Tangkap Utama</th><th>No. HP</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="tbl-nelayan"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;font-size:0.82rem;color:var(--text-muted)" id="nelayan-count"></div>
+  </div>
+</div>
+
+<!-- ARMADA -->
+<div id="page-armada" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⛵ Data Armada Kapal</div>
+      <button class="btn btn-primary" onclick="openModal('modal-armada')">➕ Tambah Kapal</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search-armada" placeholder="🔍 Cari kapal..." oninput="filterArmada()">
+      <select id="filter-jenis-kapal" onchange="filterArmada()">
+        <option value="">Semua Jenis</option><option>Motor Tempel</option><option>Kapal Motor</option><option>Perahu Tanpa Motor</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Nama Kapal</th><th>No. Registrasi</th><th>Jenis</th><th>GT</th><th>Pemilik</th><th>Kecamatan</th><th>Alat Tangkap</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="tbl-armada"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- KOMODITAS -->
+<div id="page-komoditas" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🐠 Data Komoditas Ikan</div>
+      <button class="btn btn-primary" onclick="openModal('modal-komoditas')">➕ Tambah Komoditas</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Nama Komoditas</th><th>Nama Ilmiah</th><th>Kategori</th><th>Harga Rata-rata (Rp/Kg)</th><th>Musim Tangkap</th><th>Wilayah</th><th>Aksi</th></tr></thead>
+        <tbody id="tbl-komoditas"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LAPORAN -->
+<div id="page-laporan" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Laporan Produksi</div>
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
+    </div>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div class="form-group"><label>Tahun</label><select id="lap-tahun"><option>2024</option><option>2023</option><option>2022</option></select></div>
+      <div class="form-group"><label>Kecamatan</label><select id="lap-kec"><option value="">Semua Kecamatan</option></select></div>
+      <div class="form-group" style="justify-content:flex-end;padding-top:18px"><button class="btn btn-accent" onclick="generateLaporan()">📊 Generate</button></div>
+    </div>
+    <div id="laporan-content"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-produksi">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">➕ Tambah Data Produksi</div><button class="modal-close" onclick="closeModal('modal-produksi')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Bulan</label><select id="p-bulan"><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select></div>
+      <div class="form-group"><label>Tahun</label><select id="p-tahun"><option>2024</option><option>2023</option><option>2022</option></select></div>
+      <div class="form-group"><label>Kecamatan</label><select id="p-kecamatan"></select></div>
+      <div class="form-group"><label>TPI / PPI</label><input type="text" id="p-tpi" placeholder="Nama TPI/PPI"></div>
+      <div class="form-group"><label>Komoditas</label><select id="p-komoditas"></select></div>
+      <div class="form-group"><label>Alat Tangkap</label><select id="p-alat"><option>Pancing</option><option>Jaring Insang</option><option>Pukat</option><option>Bagan</option><option>Bubu/Perangkap</option><option>Rawai</option><option>Sero</option><option>Jaring Lingkar</option></select></div>
+      <div class="form-group"><label>Volume (Kg)</label><input type="number" id="p-volume" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Harga per Kg (Rp)</label><input type="number" id="p-harga" placeholder="0" min="0"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" onclick="saveProduksi()">💾 Simpan</button><button class="btn btn-outline" onclick="closeModal('modal-produksi')">Batal</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nelayan">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">➕ Tambah Data Nelayan</div><button class="modal-close" onclick="closeModal('modal-nelayan')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nama Lengkap</label><input type="text" id="n-nama" placeholder="Nama nelayan"></div>
+      <div class="form-group"><label>NIK</label><input type="text" id="n-nik" placeholder="16 digit NIK" maxlength="16"></div>
+      <div class="form-group"><label>Kecamatan</label><select id="n-kecamatan"></select></div>
+      <div class="form-group"><label>Desa/Kelurahan</label><input type="text" id="n-desa" placeholder="Nama desa"></div>
+      <div class="form-group"><label>Jenis Nelayan</label><select id="n-jenis"><option>Nelayan Penuh</option><option>Nelayan Sambilan Utama</option><option>Nelayan Sambilan Tambahan</option><option>ABK</option></select></div>
+      <div class="form-group"><label>Alat Tangkap Utama</label><select id="n-alat"><option>Pancing</option><option>Jaring Insang</option><option>Pukat</option><option>Bagan</option><option>Bubu/Perangkap</option><option>Rawai</option></select></div>
+      <div class="form-group"><label>No. HP</label><input type="text" id="n-hp" placeholder="08xxxxxxxxx"></div>
+      <div class="form-group"><label>Status</label><select id="n-status"><option>Aktif</option><option>Tidak Aktif</option></select></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" onclick="saveNelayan()">💾 Simpan</button><button class="btn btn-outline" onclick="closeModal('modal-nelayan')">Batal</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-armada">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">➕ Tambah Data Kapal</div><button class="modal-close" onclick="closeModal('modal-armada')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nama Kapal</label><input type="text" id="k-nama" placeholder="Nama kapal"></div>
+      <div class="form-group"><label>No. Registrasi</label><input type="text" id="k-reg" placeholder="No. registrasi"></div>
+      <div class="form-group"><label>Jenis Kapal</label><select id="k-jenis"><option>Motor Tempel</option><option>Kapal Motor</option><option>Perahu Tanpa Motor</option></select></div>
+      <div class="form-group"><label>GT (Gross Tonnage)</label><input type="number" id="k-gt" placeholder="0.0" min="0" step="0.1"></div>
+      <div class="form-group"><label>Pemilik</label><input type="text" id="k-pemilik" placeholder="Nama pemilik"></div>
+      <div class="form-group"><label>Kecamatan</label><select id="k-kecamatan"></select></div>
+      <div class="form-group"><label>Alat Tangkap</label><select id="k-alat"><option>Pancing</option><option>Jaring Insang</option><option>Pukat</option><option>Bagan</option><option>Bubu/Perangkap</option><option>Rawai</option></select></div>
+      <div class="form-group"><label>Tahun Buat</label><input type="number" id="k-tahun" placeholder="2020" min="1980" max="2025"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" onclick="saveArmada()">💾 Simpan</button><button class="btn btn-outline" onclick="closeModal('modal-armada')">Batal</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-komoditas">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">➕ Tambah Komoditas</div><button class="modal-close" onclick="closeModal('modal-komoditas')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nama Komoditas</label><input type="text" id="kom-nama" placeholder="Nama ikan/biota"></div>
+      <div class="form-group"><label>Nama Ilmiah</label><input type="text" id="kom-latin" placeholder="Nama latin"></div>
+      <div class="form-group"><label>Kategori</label><select id="kom-kat"><option>Ikan Pelagis Besar</option><option>Ikan Pelagis Kecil</option><option>Ikan Demersal</option><option>Udang</option><option>Cumi-Cumi</option><option>Gurita</option><option>Kepiting</option><option>Ikan Karang</option></select></div>
+      <div class="form-group"><label>Harga Rata-rata (Rp/Kg)</label><input type="number" id="kom-harga" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Musim Tangkap</label><input type="text" id="kom-musim" placeholder="e.g. April - Oktober"></div>
+      <div class="form-group"><label>Wilayah Tangkap</label><input type="text" id="kom-wilayah" placeholder="e.g. Laut Halmahera"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" onclick="saveKomoditas()">💾 Simpan</button><button class="btn btn-outline" onclick="closeModal('modal-komoditas')">Batal</button></div>
+  </div>
+</div>
+
+<footer>© 2024 Dinas Perikanan Kabupaten Halmahera Selatan — Sistem Informasi Produksi Perikanan Tangkap v1.0</footer>
+
+<script>
+const kecamatanList = ["Bacan","Bacan Barat","Bacan Barat Utara","Bacan Selatan","Bacan Timur","Bacan Timur Selatan","Bacan Timur Tengah","Batang Lomang","Gane Barat","Gane Barat Selatan","Gane Barat Utara","Gane Timur","Gane Timur Selatan","Gane Timur Tengah","Kayoa","Kayoa Barat","Kayoa Selatan","Kayoa Utara","Kepulauan Botanglomang","Kepulauan Joronga","Makian","Makian Barat","Obi","Obi Barat","Obi Selatan","Obi Timur","Obi Utara","Pulau Makian","Kasiruta Barat","Kasiruta Timur"];
+const bulanList = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const colors = ["#0a4f7a","#00a896","#f4a261","#e63946","#2a9d4e","#457b9d","#e9c46a","#264653","#a8dadc","#e76f51"];
+
+let dataProduksi = [
+  {id:1,bulan:"Januari",tahun:"2024",kecamatan:"Bacan",tpi:"TPI Labuha",komoditas:"Cakalang",volume:12500,harga:22000,alat:"Pancing",status:"Terverifikasi"},
+  {id:2,bulan:"Januari",tahun:"2024",kecamatan:"Obi",tpi:"TPI Jikotamo",komoditas:"Tuna",volume:8200,harga:35000,alat:"Rawai",status:"Terverifikasi"},
+  {id:3,bulan:"Februari",tahun:"2024",kecamatan:"Makian",tpi:"TPI Makian",komoditas:"Kembung",volume:6800,harga:18000,alat:"Jaring Insang",status:"Terverifikasi"},
+  {id:4,bulan:"Februari",tahun:"2024",kecamatan:"Kayoa",tpi:"TPI Kayoa",komoditas:"Cakalang",volume:9100,harga:22000,alat:"Pancing",status:"Terverifikasi"},
+  {id:5,bulan:"Maret",tahun:"2024",kecamatan:"Gane Timur",tpi:"TPI Gane",komoditas:"Layang",volume:11200,harga:16000,alat:"Pukat",status:"Terverifikasi"},
+  {id:6,bulan:"Maret",tahun:"2024",kecamatan:"Bacan",tpi:"TPI Labuha",komoditas:"Tuna",volume:7600,harga:35000,alat:"Rawai",status:"Terverifikasi"},
+  {id:7,bulan:"April",tahun:"2024",kecamatan:"Obi",tpi:"TPI Jikotamo",komoditas:"Cakalang",volume:13800,harga:22000,alat:"Pancing",status:"Proses"},
+  {id:8,bulan:"April",tahun:"2024",kecamatan:"Bacan Timur",tpi:"TPI Babang",komoditas:"Kerapu",volume:3400,harga:75000,alat:"Pancing",status:"Terverifikasi"},
+  {id:9,bulan:"Mei",tahun:"2024",kecamatan:"Makian",tpi:"TPI Makian",komoditas:"Layang",volume:10500,harga:16000,alat:"Pukat",status:"Terverifikasi"},
+  {id:10,bulan:"Mei",tahun:"2024",kecamatan:"Kayoa",tpi:"TPI Kayoa",komoditas:"Udang",volume:2800,harga:95000,alat:"Jaring Insang",status:"Proses"},
+  {id:11,bulan:"Juni",tahun:"2024",kecamatan:"Gane Barat",tpi:"TPI Gane Barat",komoditas:"Cakalang",volume:14200,harga:22000,alat:"Pancing",status:"Terverifikasi"},
+  {id:12,bulan:"Juni",tahun:"2024",kecamatan:"Bacan",tpi:"TPI Labuha",komoditas:"Tuna",volume:9800,harga:35000,alat:"Rawai",status:"Terverifikasi"},
+  {id:13,bulan:"Juli",tahun:"2024",kecamatan:"Obi",tpi:"TPI Jikotamo",komoditas:"Cakalang",volume:15600,harga:22000,alat:"Pancing",status:"Terverifikasi"},
+  {id:14,bulan:"Agustus",tahun:"2024",kecamatan:"Bacan",tpi:"TPI Labuha",komoditas:"Kembung",volume:8900,harga:18000,alat:"Jaring Insang",status:"Terverifikasi"},
+  {id:15,bulan:"September",tahun:"2024",kecamatan:"Gane Timur",tpi:"TPI Gane",komoditas:"Tuna",volume:11400,harga:35000,alat:"Rawai",status:"Terverifikasi"},
+  {id:16,bulan:"Oktober",tahun:"2024",kecamatan:"Makian",tpi:"TPI Makian",komoditas:"Cakalang",volume:13100,harga:22000,alat:"Pancing",status:"Proses"},
+];
+
+let dataNelayan = [
+  {id:1,nama:"Ahmad Saputra",nik:"8201010101010001",kecamatan:"Bacan",desa:"Labuha",jenis:"Nelayan Penuh",alat:"Pancing",hp:"081234567890",status:"Aktif"},
+  {id:2,nama:"Ibrahim Mahmud",nik:"8201010101010002",kecamatan:"Obi",desa:"Jikotamo",jenis:"Nelayan Penuh",alat:"Rawai",hp:"081234567891",status:"Aktif"},
+  {id:3,nama:"Ruslan Umar",nik:"8201010101010003",kecamatan:"Makian",desa:"Makian",jenis:"Nelayan Sambilan Utama",alat:"Jaring Insang",hp:"081234567892",status:"Aktif"},
+  {id:4,nama:"Kamarudin Halim",nik:"8201010101010004",kecamatan:"Kayoa",desa:"Kayoa",jenis:"Nelayan Penuh",alat:"Pukat",hp:"081234567893",status:"Aktif"},
+  {id:5,nama:"Sulaiman Hadad",nik:"8201010101010005",kecamatan:"Gane Timur",desa:"Mafa",jenis:"ABK",alat:"Rawai",hp:"081234567894",status:"Aktif"},
+  {id:6,nama:"Abdullah Taib",nik:"8201010101010006",kecamatan:"Bacan Timur",desa:"Babang",jenis:"Nelayan Penuh",alat:"Pancing",hp:"081234567895",status:"Tidak Aktif"},
+  {id:7,nama:"Hasrul Malik",nik:"8201010101010007",kecamatan:"Gane Barat",desa:"Gane Dalam",jenis:"Nelayan Penuh",alat:"Bagan",hp:"081234567896",status:"Aktif"},
+];
+
+let dataArmada = [
+  {id:1,nama:"KM Barakuda",reg:"HLS-001",jenis:"Kapal Motor",gt:5.0,pemilik:"Ahmad Saputra",kecamatan:"Bacan",alat:"Pancing",tahun:2018,status:"Aktif"},
+  {id:2,nama:"KM Lautan Biru",reg:"HLS-002",jenis:"Kapal Motor",gt:10.5,pemilik:"Ibrahim Mahmud",kecamatan:"Obi",alat:"Rawai",tahun:2019,status:"Aktif"},
+  {id:3,nama:"MT Harapan Jaya",reg:"HLS-003",jenis:"Motor Tempel",gt:1.5,pemilik:"Ruslan Umar",kecamatan:"Makian",alat:"Jaring Insang",tahun:2020,status:"Aktif"},
+  {id:4,nama:"KM Sejahtera",reg:"HLS-004",jenis:"Kapal Motor",gt:7.2,pemilik:"Kamarudin Halim",kecamatan:"Kayoa",alat:"Pukat",tahun:2017,status:"Aktif"},
+  {id:5,nama:"PTM Nelayan Muda",reg:"HLS-005",jenis:"Perahu Tanpa Motor",gt:0.5,pemilik:"Sulaiman Hadad",kecamatan:"Gane Timur",alat:"Rawai",tahun:2021,status:"Aktif"},
+  {id:6,nama:"MT Sinar Laut",reg:"HLS-006",jenis:"Motor Tempel",gt:2.0,pemilik:"Hasrul Malik",kecamatan:"Gane Barat",alat:"Bagan",tahun:2022,status:"Aktif"},
+];
+
+let dataKomoditas = [
+  {id:1,nama:"Cakalang",latin:"Katsuwonus pelamis",kategori:"Ikan Pelagis Besar",harga:22000,musim:"April - Oktober",wilayah:"Laut Halmahera"},
+  {id:2,nama:"Tuna",latin:"Thunnus spp.",kategori:"Ikan Pelagis Besar",harga:35000,musim:"Sepanjang Tahun",wilayah:"Samudera Pasifik"},
+  {id:3,nama:"Kembung",latin:"Rastrelliger spp.",kategori:"Ikan Pelagis Kecil",harga:18000,musim:"Maret - Agustus",wilayah:"Laut Halmahera"},
+  {id:4,nama:"Layang",latin:"Decapterus spp.",kategori:"Ikan Pelagis Kecil",harga:16000,musim:"Sepanjang Tahun",wilayah:"Laut Halmahera"},
+  {id:5,nama:"Kerapu",latin:"Epinephelus spp.",kategori:"Ikan Karang",harga:75000,musim:"Sepanjang Tahun",wilayah:"Perairan Karang"},
+  {id:6,nama:"Udang",latin:"Penaeus spp.",kategori:"Udang",harga:95000,musim:"Oktober - Maret",wilayah:"Pesisir & Mangrove"},
+  {id:7,nama:"Cumi-Cumi",latin:"Loligo spp.",kategori:"Cumi-Cumi",harga:45000,musim:"Maret - September",wilayah:"Laut Halmahera"},
+];
+
+let nextId = 200;
+
+function fmt(n){return Number(n).toLocaleString('id-ID');}
+function fmtRp(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+function populateSelects(){
+  ['p-kecamatan','n-kecamatan','k-kecamatan','filter-kec','filter-kec-nel','lap-kec'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const base=el.querySelector('option[value=""]')?'<option value="">Semua Kecamatan</option>':'';
+    el.innerHTML=base+kecamatanList.map(k=>`<option>${k}</option>`).join('');
+  });
+  const pkd=document.getElementById('p-komoditas');
+  if(pkd) pkd.innerHTML=dataKomoditas.map(k=>`<option>${k.nama}</option>`).join('');
+}
+
+function renderProduksi(data){
+  if(!data) data=dataProduksi;
+  document.getElementById('tbl-produksi').innerHTML=data.map((r,i)=>`
+    <tr><td>${i+1}</td><td>${r.bulan}</td><td>${r.tahun}</td><td>${r.kecamatan}</td><td>${r.tpi}</td><td>${r.komoditas}</td>
+    <td style="text-align:right">${fmt(r.volume)}</td><td style="text-align:right">${fmtRp(r.volume*r.harga)}</td><td>${r.alat}</td>
+    <td><span class="badge ${r.status==='Terverifikasi'?'badge-success':'badge-warning'}">${r.status}</span></td>
+    <td><div class="action-btns"><button class="btn btn-danger btn-sm" onclick="deleteProduksi(${r.id})">🗑️</button></div></td></tr>`).join('');
+  document.getElementById('produksi-count').textContent=`Menampilkan ${data.length} dari ${dataProduksi.length} data`;
+}
+
+function renderNelayan(data){
+  if(!data) data=dataNelayan;
+  document.getElementById('tbl-nelayan').innerHTML=data.map((r,i)=>`
+    <tr><td>${i+1}</td><td><strong>${r.nama}</strong></td><td>${r.nik}</td><td>${r.kecamatan}</td><td>${r.desa}</td>
+    <td>${r.jenis}</td><td>${r.alat}</td><td>${r.hp}</td>
+    <td><span class="badge ${r.status==='Aktif'?'badge-success':'badge-warning'}">${r.status}</span></td>
+    <td><div class="action-btns"><button class="btn btn-danger btn-sm" onclick="deleteNelayan(${r.id})">🗑️</button></div></td></tr>`).join('');
+  document.getElementById('nelayan-count').textContent=`Total ${data.length} nelayan terdaftar`;
+}
+
+function renderArmada(data){
+  if(!data) data=dataArmada;
+  document.getElementById('tbl-armada').innerHTML=data.map((r,i)=>`
+    <tr><td>${i+1}</td><td><strong>${r.nama}</strong></td><td>${r.reg}</td>
+    <td><span class="badge badge-info">${r.jenis}</span></td><td>${r.gt} GT</td>
+    <td>${r.pemilik}</td><td>${r.kecamatan}</td><td>${r.alat}</td><td>${r.tahun}</td>
+    <td><span class="badge badge-success">${r.status}</span></td>
+    <td><div class="action-btns"><button class="btn btn-danger btn-sm" onclick="deleteArmada(${r.id})">🗑️</button></div></td></tr>`).join('');
+}
+
+function renderKomoditas(){
+  document.getElementById('tbl-komoditas').innerHTML=dataKomoditas.map((r,i)=>`
+    <tr><td>${i+1}</td><td><strong>${r.nama}</strong></td><td><em style="color:var(--text-muted)">${r.latin}</em></td>
+    <td><span class="badge badge-primary">${r.kategori}</span></td><td style="text-align:right">${fmtRp(r.harga)}</td>
+    <td>${r.musim}</td><td>${r.wilayah}</td>
+    <td><div class="action-btns"><button class="btn btn-danger btn-sm" onclick="deleteKomoditas(${r.id})">🗑️</button></div></td></tr>`).join('');
+}
+
+function saveProduksi(){
+  const vol=parseFloat(document.getElementById('p-volume').value)||0;
+  const harga=parseFloat(document.getElementById('p-harga').value)||0;
+  const tpi=document.getElementById('p-tpi').value;
+  if(!tpi||vol===0){alert('Mohon lengkapi TPI dan Volume!');return;}
+  dataProduksi.push({id:nextId++,bulan:document.getElementById('p-bulan').value,tahun:document.getElementById('p-tahun').value,kecamatan:document.getElementById('p-kecamatan').value,tpi,komoditas:document.getElementById('p-komoditas').value,volume:vol,harga,alat:document.getElementById('p-alat').value,status:'Proses'});
+  closeModal('modal-produksi'); renderProduksi(); updateDashboard();
+  document.getElementById('p-tpi').value=''; document.getElementById('p-volume').value=''; document.getElementById('p-harga').value='';
+}
+
+function saveNelayan(){
+  const nama=document.getElementById('n-nama').value;
+  if(!nama){alert('Nama wajib diisi!');return;}
+  dataNelayan.push({id:nextId++,nama,nik:document.getElementById('n-nik').value,kecamatan:document.getElementById('n-kecamatan').value,desa:document.getElementById('n-desa').value,jenis:document.getElementById('n-jenis').value,alat:document.getElementById('n-alat').value,hp:document.getElementById('n-hp').value,status:document.getElementById('n-status').value});
+  closeModal('modal-nelayan'); renderNelayan(); updateDashboard();
+  ['n-nama','n-nik','n-desa','n-hp'].forEach(id=>document.getElementById(id).value='');
+}
+
+function saveArmada(){
+  const nama=document.getElementById('k-nama').value;
+  if(!nama){alert('Nama kapal wajib diisi!');return;}
+  dataArmada.push({id:nextId++,nama,reg:document.getElementById('k-reg').value,jenis:document.getElementById('k-jenis').value,gt:parseFloat(document.getElementById('k-gt').value)||0,pemilik:document.getElementById('k-pemilik').value,kecamatan:document.getElementById('k-kecamatan').value,alat:document.getElementById('k-alat').value,tahun:document.getElementById('k-tahun').value||2024,status:'Aktif'});
+  closeModal('modal-armada'); renderArmada(); updateDashboard();
+}
+
+function saveKomoditas(){
+  const nama=document.getElementById('kom-nama').value;
+  if(!nama){alert('Nama komoditas wajib diisi!');return;}
+  dataKomoditas.push({id:nextId++,nama,latin:document.getElementById('kom-latin').value,kategori:document.getElementById('kom-kat').value,harga:parseFloat(document.getElementById('kom-harga').value)||0,musim:document.getElementById('kom-musim').value,wilayah:document.getElementById('kom-wilayah').value});
+  closeModal('modal-komoditas'); renderKomoditas();
+  document.getElementById('p-komoditas').innerHTML=dataKomoditas.map(k=>`<option>${k.nama}</option>`).join('');
+}
+
+function deleteProduksi(id){if(!confirm('Hapus data ini?'))return;dataProduksi=dataProduksi.filter(r=>r.id!==id);renderProduksi();updateDashboard();}
+function deleteNelayan(id){if(!confirm('Hapus nelayan ini?'))return;dataNelayan=dataNelayan.filter(r=>r.id!==id);renderNelayan();updateDashboard();}
+function deleteArmada(id){if(!confirm('Hapus kapal ini?'))return;dataArmada=dataArmada.filter(r=>r.id!==id);renderArmada();updateDashboard();}
+function deleteKomoditas(id){if(!confirm('Hapus komoditas ini?'))return;dataKomoditas=dataKomoditas.filter(r=>r.id!==id);renderKomoditas();}
+
+function filterProduksi(){
+  const q=document.getElementById('search-produksi').value.toLowerCase();
+  const tahun=document.getElementById('filter-tahun').value;
+  const bulan=document.getElementById('filter-bulan').value;
+  const kec=document.getElementById('filter-kec').value;
+  renderProduksi(dataProduksi.filter(r=>(!q||[r.kecamatan,r.tpi,r.komoditas,r.alat].join(' ').toLowerCase().includes(q))&&(!tahun||r.tahun===tahun)&&(!bulan||r.bulan===bulan)&&(!kec||r.kecamatan===kec)));
+}
+
+function filterNelayan(){
+  const q=document.getElementById('search-nelayan').value.toLowerCase();
+  const kec=document.getElementById('filter-kec-nel').value;
+  renderNelayan(dataNelayan.filter(r=>(!q||[r.nama,r.nik,r.desa].join(' ').toLowerCase().includes(q))&&(!kec||r.kecamatan===kec)));
+}
+
+function filterArmada(){
+  const q=document.getElementById('search-armada').value.toLowerCase();
+  const jenis=document.getElementById('filter-jenis-kapal').value;
+  renderArmada(dataArmada.filter(r=>(!q||[r.nama,r.reg,r.pemilik,r.kecamatan].join(' ').toLowerCase().includes(q))&&(!jenis||r.jenis===jenis)));
+}
+
+function updateDashboard(){
+  const d2024=dataProduksi.filter(r=>r.tahun==='2024');
+  const totalVol=d2024.reduce((s,r)=>s+r.volume,0);
+  const totalNilai=d2024.reduce((s,r)=>s+(r.volume*r.harga),0);
+  document.getElementById('st-produksi').textContent=fmt(Math.round(totalVol/1000))+' Ton';
+  document.getElementById('st-prod-sub').textContent='↑ '+d2024.length+' record data';
+  document.getElementById('st-nelayan').textContent=fmt(dataNelayan.length)+' Orang';
+  document.getElementById('st-nel-sub').textContent='↑ '+dataNelayan.filter(n=>n.status==='Aktif').length+' aktif';
+  document.getElementById('st-kapal').textContent=fmt(dataArmada.length)+' Unit';
+  document.getElementById('st-kapal-sub').textContent='↑ '+dataArmada.filter(k=>k.status==='Aktif').length+' beroperasi';
+  document.getElementById('st-nilai').textContent='Rp '+(totalNilai/1e9).toFixed(2)+' M';
+  document.getElementById('st-nilai-sub').textContent='↑ Estimasi tahun 2024';
+
+  // Monthly chart
+  const monthVols=bulanList.map(b=>d2024.filter(r=>r.bulan===b).reduce((s,r)=>s+r.volume,0));
+  const maxV=Math.max(...monthVols,1);
+  document.getElementById('month-chart').innerHTML=monthVols.map((v,i)=>{
+    const h=Math.round((v/maxV)*160);
+    return `<div class="month-col"><div class="month-bar" style="height:${h}px" title="${bulanList[i]}: ${fmt(v)} Kg"></div><div class="month-label">${bulanList[i].substring(0,3)}</div></div>`;
+  }).join('');
+
+  // Komoditas
+  const kv={};dataProduksi.forEach(r=>{kv[r.komoditas]=(kv[r.komoditas]||0)+r.volume;});
+  const sk=Object.entries(kv).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxK=Math.max(...sk.map(x=>x[1]),1);
+  document.getElementById('komoditas-chart').innerHTML=sk.map(([k,v],i)=>`
+    <div class="chart-row"><div class="chart-label">${k}</div>
+    <div class="chart-bar-wrap"><div class="chart-bar" style="width:${Math.round(v/maxK*100)}%;background:${colors[i]}">${fmt(Math.round(v/1000))}t</div></div>
+    <div class="chart-value">${fmt(v)} Kg</div></div>`).join('');
+
+  // Kecamatan
+  const kcv={};dataProduksi.forEach(r=>{kcv[r.kecamatan]=(kcv[r.kecamatan]||0)+r.volume;});
+  const skc=Object.entries(kcv).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const maxKc=Math.max(...skc.map(x=>x[1]),1);
+  document.getElementById('kecamatan-chart').innerHTML=skc.map(([k,v],i)=>`
+    <div class="chart-row"><div class="chart-label">${k}</div>
+    <div class="chart-bar-wrap"><div class="chart-bar" style="width:${Math.round(v/maxKc*100)}%;background:${colors[(i+3)%colors.length]}">${fmt(Math.round(v/1000))}t</div></div>
+    <div class="chart-value">${fmt(v)} Kg</div></div>`).join('');
+
+  // Armada
+  const av={};dataArmada.forEach(r=>{av[r.jenis]=(av[r.jenis]||0)+1;});
+  const sa=Object.entries(av).sort((a,b)=>b[1]-a[1]);
+  const maxA=Math.max(...sa.map(x=>x[1]),1);
+  document.getElementById('armada-chart').innerHTML=sa.map(([k,v],i)=>`
+    <div class="chart-row"><div class="chart-label">${k}</div>
+    <div class="chart-bar-wrap"><div class="chart-bar" style="width:${Math.round(v/maxA*100)}%;background:${colors[(i+1)%colors.length]}">${v} unit</div></div>
+    <div class="chart-value">${v} unit</div></div>`).join('');
+}
+
+function generateLaporan(){
+  const tahun=document.getElementById('lap-tahun').value;
+  const kec=document.getElementById('lap-kec').value;
+  const filtered=dataProduksi.filter(r=>r.tahun===tahun&&(!kec||r.kecamatan===kec));
+  const totalVol=filtered.reduce((s,r)=>s+r.volume,0);
+  const totalNilai=filtered.reduce((s,r)=>s+(r.volume*r.harga),0);
+  const byBulan=bulanList.map(b=>({bulan:b,vol:filtered.filter(r=>r.bulan===b).reduce((s,r)=>s+r.volume,0),nilai:filtered.filter(r=>r.bulan===b).reduce((s,r)=>s+(r.volume*r.harga),0)})).filter(x=>x.vol>0);
+  document.getElementById('laporan-content').innerHTML=`
+    <div style="text-align:center;margin-bottom:20px;padding:16px;background:#e8f4fb;border-radius:10px">
+      <h2 style="color:var(--primary);font-size:1.1rem">LAPORAN PRODUKSI PERIKANAN TANGKAP</h2>
+      <p style="color:var(--text-muted);font-size:0.85rem">Kabupaten Halmahera Selatan — Tahun ${tahun}${kec?' — Kec. '+kec:''}</p>
+      <p style="font-size:0.78rem;color:var(--text-muted)">Dicetak: ${new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-box"><div class="val">${fmt(Math.round(totalVol/1000))} Ton</div><div class="lbl">Total Volume</div></div>
+      <div class="summary-box"><div class="val">Rp ${(totalNilai/1e9).toFixed(2)} M</div><div class="lbl">Total Nilai</div></div>
+      <div class="summary-box"><div class="val">${filtered.length}</div><div class="lbl">Jumlah Record</div></div>
+      <div class="summary-box"><div class="val">${[...new Set(filtered.map(r=>r.kecamatan))].length}</div><div class="lbl">Kecamatan</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Bulan</th><th>Volume (Kg)</th><th>Nilai (Rp)</th><th>% Total</th></tr></thead>
+        <tbody>${byBulan.map((r,i)=>`<tr><td>${i+1}</td><td>${r.bulan}</td><td style="text-align:right">${fmt(r.vol)}</td><td style="text-align:right">${fmtRp(r.nilai)}</td><td style="text-align:right">${totalVol?((r.vol/totalVol)*100).toFixed(1):0}%</td></tr>`).join('')}
+        <tr style="font-weight:700;background:#e8f4fb"><td colspan="2">TOTAL</td><td style="text-align:right">${fmt(totalVol)}</td><td style="text-align:right">${fmtRp(totalNilai)}</td><td style="text-align:right">100%</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+populateSelects(); renderProduksi(); renderNelayan(); renderArmada(); renderKomoditas(); updateDashboard();
+</script>
+</body>
+</html>
